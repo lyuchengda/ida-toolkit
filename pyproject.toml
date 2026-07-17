@@ -1,0 +1,12 @@
+[project]
+name = "ida-toolkit"
+version = "0.1.0"
+description = "A personal toolkit for archiving YouTube learning materials."
+requires-python = ">=3.12"
+authors = [
+  { name = "Your Name" }
+]
+
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
