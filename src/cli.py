@@ -2,7 +2,13 @@
 
 import typer
 
-from src.downloader import download
+from src.archiver import create_archive
+from src.downloader import download_metadata, download_subtitle, download_video
+from src.markdown_renderer import render_markdown
+from src.models import StudyPackage
+from src.subtitle_parser import parse_subtitle
+from src.subtitle_writer import write_subtitle
+from src.translator import translate_subtitle
 
 app = typer.Typer()
 
@@ -14,12 +20,38 @@ def main() -> None:
 
 @app.command("create")
 def create(url: str) -> None:
-    """Create a study package placeholder."""
-    package = download(url)
-    print("----------------------------------------")
-    print("Creating study package...")
-    print("")
+    """Create a complete study package for a video URL."""
+    package = StudyPackage(url=url)
+
+    print("Downloading metadata...")
+    package = download_metadata(package)
+
     print("Downloading video...")
-    print("✓ Video downloaded.")
-    print("StudyPackage created.")
-    print("----------------------------------------")
+    package = download_video(package)
+
+    print("Downloading subtitles...")
+    package = download_subtitle(package)
+
+    if package.subtitle_en is None:
+        raise RuntimeError("Subtitle download did not produce an output path")
+
+    print("Parsing subtitles...")
+    subtitle = parse_subtitle(package.subtitle_en)
+
+    print("Translating subtitles...")
+    translated_subtitle = translate_subtitle(subtitle)
+
+    print("Writing translated subtitles...")
+    translated_path = package.subtitle_en.with_name(
+        f"{package.subtitle_en.stem}.zh.vtt"
+    )
+    write_subtitle(translated_subtitle, translated_path)
+    package.subtitle_zh = translated_path
+
+    print("Creating archive...")
+    package = create_archive(package)
+
+    print("Rendering markdown...")
+    render_markdown(package)
+
+    print("Done.")
