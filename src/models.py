@@ -12,6 +12,10 @@ class StudyPackage:
     video_title: str = ""
     channel: str = ""
     url: str = ""
+    video_id: Optional[str] = None
+    duration: Optional[int] = None
+    upload_date: Optional[str] = None
+    thumbnail_url: Optional[str] = None
     directory: Optional[Path] = None
     video: Optional[Path] = None
     cover: Optional[Path] = None
